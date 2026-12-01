@@ -6,11 +6,11 @@ Reboot CMS is a flat file CMS in PHP. There is no database and no build step. A 
 
 ## 1. Installation
 
-This part starts from a freshly installed Mac. Locally, Reboot CMS runs in a container with Apache and PHP, the same setup as a typical hosting. You need Git and Podman, but no PHP, no Composer and no web server on the Mac itself. `vendor/` ships with the CMS.
+This part starts from a freshly installed Mac. Locally, Reboot CMS runs in a container with Apache and PHP, the same setup as a typical hosting. You need Podman and, optionally, Git, but no PHP, no Composer and no web server on the Mac itself. `vendor/` ships with the CMS.
 
-All commands are typed in the app Terminal, which you find in *Applications › Utilities*.
+All commands are typed in the app Terminal, which you find in *Applications › Utilities*. The way to Podman depends on the processor of the Mac, *Apple menu › About This Mac* shows it under "Chip" or "Processor".
 
-### Install Homebrew
+### Podman on a Mac with Apple silicon
 
 [Homebrew](https://brew.sh) is the package manager for macOS. It installs the Xcode Command Line Tools as well, and with them Git:
 
@@ -18,23 +18,12 @@ All commands are typed in the app Terminal, which you find in *Applications › 
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-The installer asks for your password and, on a fresh Mac, confirms the installation of the Command Line Tools. At the end it prints "Next steps" with two commands that put `brew` on your path. On a Mac with Apple silicon they are:
+The installer asks for your password and, on a fresh Mac, confirms the installation of the Command Line Tools. At the end it prints "Next steps" with two commands that put `brew` on your path:
 
 ```bash
 echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
 eval "$(/opt/homebrew/bin/brew shellenv)"
 ```
-
-On a Mac with an Intel processor Homebrew lives in `/usr/local`, which is on the path already, and the installer prints no such commands.
-
-Check that both tools are there:
-
-```bash
-brew --version
-git --version
-```
-
-### Install Podman
 
 [Podman](https://podman.io) runs the containers. On macOS it needs a small Linux virtual machine, which `podman machine` sets up once:
 
@@ -44,24 +33,51 @@ podman machine init
 podman machine start
 ```
 
-`podman machine init` downloads the image of the virtual machine, which takes a minute. The machine does not start on its own after a restart of the Mac, then `podman machine start` is needed again before `run.sh`.
+`podman machine init` downloads the image of the virtual machine, which takes a minute.
+
+### Podman on a Mac with an Intel processor
+
+Podman 6 no longer supports Intel Macs, and Homebrew only supports them in a limited way until it ends their support in 2027. On an Intel Mac, install Podman 5 with [Podman Desktop](https://podman-desktop.io/downloads/macos) instead, the installer for Intel or the universal one. On its first start Podman Desktop offers to install Podman and to create the Podman machine. The `podman` command is then available in a new Terminal window. The Podman machine is created and started in Podman Desktop, or in the Terminal:
+
+```bash
+podman machine init
+podman machine start
+```
+
+The Podman team supports Podman 5 until the second week of June 2027. After that there are no more updates for Intel Macs, so an Intel Mac is a development machine for Reboot CMS for a while only.
+
+Neither Homebrew nor the Xcode Command Line Tools are needed for Podman. Git is optional, see the next step. Who wants it installs it with the Command Line Tools:
+
+```bash
+xcode-select --install
+```
+
+### After a restart of the Mac
+
+The Podman machine does not start on its own. Start it again before `run.sh`, with `podman machine start` or in Podman Desktop.
 
 ### Create the project
 
 Create the project in your home folder or below it. Podman shares this folder with its virtual machine, so the container can read the files.
+
+With Git:
 
 ```bash
 git clone -b distrib-4 https://github.com/shaack/reboot-cms.git my-site
 cd my-site
 ```
 
-`distrib-4` is the stable branch of Reboot CMS 4, `main-4` the development state. The updater in the admin later takes its updates from the same branch.
+Without Git, download [the ZIP of the branch `distrib-4`](https://github.com/shaack/reboot-cms/archive/refs/heads/distrib-4.zip), unpack it, rename the folder `reboot-cms-distrib-4` to `my-site` and change into it with `cd ~/Downloads/my-site`, or wherever it lies. The site can be put under Git later on as well.
+
+`distrib-4` is the stable branch of Reboot CMS 4, `main-4` the development state. The updater in the admin later takes its updates from the same branch, it downloads them and needs no Git.
 
 ### Run it locally
 
 ```bash
 ./run.sh
 ```
+
+If the Terminal answers "permission denied", which can happen after unpacking the ZIP, start it with `sh run.sh`.
 
 On the first start Podman pulls the images for PHP with Apache and for Mailpit, which takes a moment. The site then runs at `http://localhost:21007`, the admin at `http://localhost:21007/admin` and Mailpit at `http://localhost:25007`. Mailpit catches every mail the CMS sends, login links for example. The Terminal shows the log of Apache, `Ctrl+C` stops both containers.
 
