@@ -43,6 +43,8 @@ The repository includes an [`AGENTS.md`](AGENTS.md) that orients AI agents worki
 
 ## Install
 
+New to Reboot CMS? [docs/getting-started.md](docs/getting-started.md) walks through the first website step by step, from the installation over the page structure to a block type of your own.
+
 Clone or download the [Reboot CMS repository](https://github.com/shaack/reboot-cms):
 
 ```bash

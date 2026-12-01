@@ -32,7 +32,7 @@ Reboot CMS is a flat-file, database-free CMS in PHP. Since version 4 a page is u
 - `web/`: document root (`index.php`, static assets, `media/`)
 - `local/`: environment config and state, not in Git apart from the shipped defaults
 - `tests/`: test suite
-- `docs/`: upgrade notes and the screenshot scripts
+- `docs/`: the getting started tutorial, upgrade notes and the screenshot scripts
 
 ## Request lifecycle
 
