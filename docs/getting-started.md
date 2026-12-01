@@ -6,15 +6,49 @@ Reboot CMS is a flat file CMS in PHP. There is no database and no build step. A 
 
 ## 1. Installation
 
-### Requirements
+This part starts from a freshly installed Mac. Locally, Reboot CMS runs in a container with Apache and PHP, the same setup as a typical hosting. You need Git and Podman, but no PHP, no Composer and no web server on the Mac itself. `vendor/` ships with the CMS.
 
-- PHP 8.1 or higher with the extensions json, fileinfo and dom
-- Apache with mod_rewrite, or a compatible server
-- For local development Podman, the script `run.sh` starts Apache, PHP and Mailpit with it
+All commands are typed in the app Terminal, which you find in *Applications › Utilities*.
 
-Composer is not needed to get started, `vendor/` ships with the CMS.
+### Install Homebrew
+
+[Homebrew](https://brew.sh) is the package manager for macOS. It installs the Xcode Command Line Tools as well, and with them Git:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+The installer asks for your password and, on a fresh Mac, confirms the installation of the Command Line Tools. At the end it prints "Next steps" with two commands that put `brew` on your path. On a Mac with Apple silicon they are:
+
+```bash
+echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile
+eval "$(/opt/homebrew/bin/brew shellenv)"
+```
+
+On a Mac with an Intel processor Homebrew lives in `/usr/local`, which is on the path already, and the installer prints no such commands.
+
+Check that both tools are there:
+
+```bash
+brew --version
+git --version
+```
+
+### Install Podman
+
+[Podman](https://podman.io) runs the containers. On macOS it needs a small Linux virtual machine, which `podman machine` sets up once:
+
+```bash
+brew install podman
+podman machine init
+podman machine start
+```
+
+`podman machine init` downloads the image of the virtual machine, which takes a minute. The machine does not start on its own after a restart of the Mac, then `podman machine start` is needed again before `run.sh`.
 
 ### Create the project
+
+Create the project in your home folder or below it. Podman shares this folder with its virtual machine, so the container can read the files.
 
 ```bash
 git clone -b distrib-4 https://github.com/shaack/reboot-cms.git my-site
@@ -29,7 +63,9 @@ cd my-site
 ./run.sh
 ```
 
-The site then runs at `http://localhost:21007`, the admin at `http://localhost:21007/admin` and Mailpit at `http://localhost:25007`. Mailpit catches every mail the CMS sends, login links for example.
+On the first start Podman pulls the images for PHP with Apache and for Mailpit, which takes a moment. The site then runs at `http://localhost:21007`, the admin at `http://localhost:21007/admin` and Mailpit at `http://localhost:25007`. Mailpit catches every mail the CMS sends, login links for example. The Terminal shows the log of Apache, `Ctrl+C` stops both containers.
+
+The files of the project stay on the Mac and are mounted into the container, so a change in `site/` is visible on the next reload of the page.
 
 On the first start `run.sh` writes the file `local/config.local.yml`, which points the CMS at Mailpit and raises the log level. Other ports and a container name of your own go into `local/run.env`, so `run.sh` itself stays unchanged and can be replaced on an update:
 
@@ -78,7 +114,7 @@ The CMS ships with a demo site with a start page, a blog, seminars and the docum
 
 ### Production
 
-On the server the document root points to `web/`. The mail credentials and the log level go into `local/config.yml`, which is maintained on the server. See "Configuration" and "Sending mail" in the [README](../README.md).
+The server needs PHP 8.1 or higher with the extensions json, fileinfo and dom, and Apache with mod_rewrite or a compatible server. A database is not needed. The project folder is copied to the server with `vendor/`, but without `local/config.local.yml` and `local/run.env`, which belong to your Mac and would send the mail of the server to Mailpit. The document root points to `web/`. The mail credentials and the log level go into `local/config.yml`, which is maintained on the server. See "Configuration" and "Sending mail" in the [README](../README.md).
 
 ## 2. Define the page structure
 
